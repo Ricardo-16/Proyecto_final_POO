@@ -1,0 +1,62 @@
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark">RV</span>
+    <div class="brand-text">
+      <h1>Renta de Vehículos</h1>
+      <p>Panel de rentas, clientes y control de flota</p>
+    </div>
+  </div>
+
+  <nav class="app-nav" aria-label="Navegación principal">
+    <a routerLink="/vehiculos" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: false }">
+      Vehículos
+    </a>
+    <a routerLink="/rentas" routerLinkActive="activo">Rentar / Historial</a>
+    <a routerLink="/usuarios" routerLinkActive="activo">Clientes</a>
+    <a routerLink="/ofertas" routerLinkActive="activo">Cupones</a>
+  </nav>
+
+  <div
+    class="reloj-bar"
+    title="Avanza los días para que las rentas en curso cumplan su plazo y los vehículos vuelvan a estar disponibles"
+  >
+    <span class="reloj-etiqueta">Calendario:</span>
+    <strong class="reloj-dia tabular">Día {{ diaActual() }}</strong>
+    <span class="reloj-sep">+</span>
+    <input
+      type="number"
+      class="reloj-input tabular"
+      min="1"
+      max="365"
+      [(ngModel)]="diasPersonalizados"
+      aria-label="Cantidad de días a avanzar"
+    />
+    <span class="reloj-etiqueta">día(s)</span>
+    <button
+      type="button"
+      class="reloj-btn reloj-btn-acento"
+      [disabled]="avanzando()"
+      (click)="avanzar(diasPersonalizados)"
+    >
+      {{ avanzando() ? 'Avanzando…' : 'Avanzar' }}
+    </button>
+  </div>
+</header>
+
+<main class="app-main">
+  <router-outlet />
+</main>
+
+@if (notificacion(); as aviso) {
+  <div
+    class="toast"
+    [class.toast-exito]="aviso.tipo === 'exito'"
+    [class.toast-error]="aviso.tipo === 'error'"
+    role="status"
+  >
+    <span>{{ aviso.texto }}</span>
+    <button type="button" class="toast-close" aria-label="Cerrar" (click)="cerrarNotificacion()">
+      &times;
+    </button>
+  </div>
+}

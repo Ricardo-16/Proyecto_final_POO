@@ -1,0 +1,121 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2>{{ modoEdicion() ? 'Editar vehículo' : 'Nuevo vehículo' }}</h2>
+      <p class="subtitle">
+        {{
+          modoEdicion()
+            ? 'Actualiza los datos del vehículo seleccionado.'
+            : 'Completa los datos para registrar un nuevo vehículo.'
+        }}
+      </p>
+    </div>
+    <a class="btn btn-ghost" routerLink="/vehiculos">Volver</a>
+  </header>
+
+  @if (cargando()) {
+    <div class="estado">Cargando vehículo…</div>
+  } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="guardar()">
+      <fieldset class="tipo-selector">
+        <legend>Tipo de vehículo</legend>
+        <label class="tipo-opcion" [class.selected]="tipoActual() === 'AUTOMOVIL'">
+          <input type="radio" formControlName="tipo" value="AUTOMOVIL" />
+          <span class="tipo-titulo">Automóvil</span>
+          <span class="tipo-desc">Auto de 2 a 5 puertas</span>
+        </label>
+        <label class="tipo-opcion" [class.selected]="tipoActual() === 'MOTOCICLETA'">
+          <input type="radio" formControlName="tipo" value="MOTOCICLETA" />
+          <span class="tipo-titulo">Motocicleta</span>
+          <span class="tipo-desc">Moto con cilindrada variable</span>
+        </label>
+      </fieldset>
+
+      <div class="grid-fields">
+        <label class="field">
+          <span>Marca</span>
+          <input type="text" formControlName="marca" placeholder="Toyota" autocomplete="off" />
+          @if (mostrarErrorCampo('marca')) {
+            <small class="error">La marca es obligatoria.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Modelo</span>
+          <input type="text" formControlName="modelo" placeholder="Corolla" autocomplete="off" />
+          @if (mostrarErrorCampo('modelo')) {
+            <small class="error">El modelo es obligatorio.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Año</span>
+          <input type="number" formControlName="anio" min="1980" max="2027" />
+          @if (mostrarErrorCampo('anio')) {
+            <small class="error">El año debe estar entre 1980 y 2027.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Tarifa diaria</span>
+          <input type="number" formControlName="tarifaDiaria" min="0.01" step="0.01" placeholder="0.00" />
+          @if (mostrarErrorCampo('tarifaDiaria')) {
+            <small class="error">La tarifa debe ser mayor a 0.</small>
+          }
+        </label>
+      </div>
+
+      @if (tipoActual() === 'AUTOMOVIL') {
+        <div class="grid-fields">
+          <label class="field">
+            <span>Número de puertas</span>
+            <input type="number" formControlName="numPuertas" min="2" max="5" />
+            @if (mostrarErrorCampo('numPuertas')) {
+              <small class="error">Debe tener entre 2 y 5 puertas.</small>
+            }
+          </label>
+
+          <label class="checkbox-field">
+            <input type="checkbox" formControlName="tieneAireAcondicionado" />
+            <span>Tiene aire acondicionado</span>
+          </label>
+        </div>
+      } @else {
+        <div class="grid-fields">
+          <label class="field">
+            <span>Cilindrada (cc)</span>
+            <input type="number" formControlName="cilindrada" min="50" max="2500" />
+            @if (mostrarErrorCampo('cilindrada')) {
+              <small class="error">Debe estar entre 50 y 2500 cc.</small>
+            }
+          </label>
+
+          <label class="checkbox-field">
+            <input type="checkbox" formControlName="incluyeCasco" />
+            <span>Incluye casco</span>
+          </label>
+        </div>
+      }
+
+      <label class="checkbox-field destacado">
+        <input type="checkbox" formControlName="disponible" />
+        <span>Disponible para renta</span>
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" [disabled]="guardando()" (click)="cancelar()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{
+            guardando()
+              ? 'Guardando…'
+              : modoEdicion()
+                ? 'Guardar cambios'
+                : 'Crear vehículo'
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

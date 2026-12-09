@@ -1,0 +1,28 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Herramientas locales y asistentes (no subir al repo del proyecto)
+.agent/
+.antigravityignore
+.github/
+.vscode/
+scripts/
+
+# Dependencias y artefactos de compilación
+node_modules/
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+backend/target/
+build/
+dist/
+
+# Sistema operativo e IDEs
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

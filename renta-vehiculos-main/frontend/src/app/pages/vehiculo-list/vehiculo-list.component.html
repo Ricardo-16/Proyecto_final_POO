@@ -1,0 +1,199 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h2>Vehículos</h2>
+      <p class="subtitle">Administra el inventario y cotiza rentas.</p>
+    </div>
+    <div class="actions">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [class.activo]="soloDisponibles()"
+        (click)="alternarDisponibles()"
+      >
+        {{ soloDisponibles() ? 'Ver todos' : 'Solo disponibles' }}
+      </button>
+      <a class="btn btn-primary" routerLink="/vehiculos/nuevo">Nuevo vehículo</a>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <div class="estado">Cargando vehículos…</div>
+  } @else if (vehiculos().length === 0) {
+    <div class="estado vacio">
+      <p>
+        No hay vehículos {{ soloDisponibles() ? 'disponibles' : 'registrados' }} todavía.
+      </p>
+      <a class="btn btn-primary" routerLink="/vehiculos/nuevo">Registrar el primero</a>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (vehiculo of vehiculos(); track vehiculo.id) {
+        <article class="card" [class.no-disponible]="!vehiculo.disponible">
+          <div class="card-top">
+            <span
+              class="badge"
+              [class.badge-auto]="vehiculo.tipo === 'AUTOMOVIL'"
+              [class.badge-moto]="vehiculo.tipo === 'MOTOCICLETA'"
+            >
+              {{ etiquetaTipo(vehiculo) }}
+            </span>
+            <span class="estado-chip" [class.disponible]="vehiculo.disponible">
+              {{
+                vehiculo.disponible
+                  ? vehiculo.danado
+                    ? 'Disponible (con daño)'
+                    : 'Disponible'
+                  : vehiculo.danado
+                    ? 'En taller por daño'
+                    : 'Rentado actualmente'
+              }}
+            </span>
+          </div>
+
+          <h3>{{ vehiculo.marca }} {{ vehiculo.modelo }}</h3>
+          <p class="anio">Año {{ vehiculo.anio }}</p>
+          <p class="tarifa tabular">
+            {{ vehiculo.tarifaDiaria | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+            <span>/ día</span>
+          </p>
+
+          @if (vehiculo.danado) {
+            <div class="ui-alert-dano">
+              <strong>Daño reportado:</strong> {{ vehiculo.notasDano || 'Pendiente de revisión' }}
+            </div>
+          }
+
+          <dl class="atributos">
+            @for (atributo of atributos(vehiculo); track atributo.etiqueta) {
+              <div>
+                <dt>{{ atributo.etiqueta }}</dt>
+                <dd>{{ atributo.valor }}</dd>
+              </div>
+            }
+          </dl>
+
+          <div class="card-actions">
+            @if (vehiculo.disponible) {
+              <a
+                class="btn btn-small btn-primary"
+                [routerLink]="['/rentas']"
+                [queryParams]="{ vehiculoId: vehiculo.id }"
+              >
+                Rentar
+              </a>
+            }
+            @if (vehiculo.danado) {
+              <button
+                type="button"
+                class="btn btn-small ui-btn-warning"
+                [disabled]="reparandoId() === vehiculo.id"
+                (click)="repararVehiculo(vehiculo)"
+              >
+                {{ reparandoId() === vehiculo.id ? '…' : 'Reparar / Activar' }}
+              </button>
+            }
+            <a class="btn btn-small btn-ghost" [routerLink]="['/vehiculos', vehiculo.id, 'editar']">
+              Editar
+            </a>
+            <button
+              type="button"
+              class="btn btn-small btn-secondary"
+              (click)="abrirCotizar(vehiculo)"
+            >
+              Cotizar
+            </button>
+            <button
+              type="button"
+              class="btn btn-small btn-danger"
+              (click)="pedirEliminar(vehiculo)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (vehiculoACotizar(); as vehiculo) {
+  <div class="overlay" (click)="cerrarCotizar()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3>Cotizar renta</h3>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="cerrarCotizar()">
+          &times;
+        </button>
+      </header>
+      <p class="modal-sub">
+        {{ etiquetaTipo(vehiculo) }} · {{ vehiculo.marca }} {{ vehiculo.modelo }}
+      </p>
+
+      <form [formGroup]="cotizacionForm" (ngSubmit)="cotizar()">
+        <label class="field">
+          <span>Días de renta</span>
+          <input type="number" formControlName="dias" min="1" />
+          @if (mostrarErrorCotizacion('dias')) {
+            <small class="error">Ingresa al menos 1 día.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Descuento (%) <em>opcional</em></span>
+          <input type="number" formControlName="descuento" min="0" max="50" placeholder="0" />
+          @if (mostrarErrorCotizacion('descuento')) {
+            <small class="error">El descuento debe estar entre 0 y 50.</small>
+          }
+        </label>
+
+        <button type="submit" class="btn btn-primary full" [disabled]="cotizando()">
+          {{ cotizando() ? 'Calculando…' : 'Calcular costo' }}
+        </button>
+      </form>
+
+      @if (cotizacion(); as resultado) {
+        <div class="resultado">
+          <div class="resultado-row">
+            <span>Días</span>
+            <strong>{{ resultado.dias }}</strong>
+          </div>
+          <div class="resultado-row">
+            <span>Descuento aplicado</span>
+            <strong>{{ resultado.descuentoAplicado }}%</strong>
+          </div>
+          <div class="resultado-total">
+            <span>Total</span>
+            <strong>{{ resultado.costoTotal | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (vehiculoAEliminar(); as vehiculo) {
+  <div class="overlay" (click)="cancelarEliminar()">
+    <div class="modal modal-small" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3>Eliminar vehículo</h3>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="cancelarEliminar()">
+          &times;
+        </button>
+      </header>
+      <p class="confirmar-texto">
+        ¿Seguro que deseas eliminar
+        <strong>{{ vehiculo.marca }} {{ vehiculo.modelo }}</strong>? Esta acción no se puede
+        deshacer.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" [disabled]="eliminando()" (click)="cancelarEliminar()">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-danger" [disabled]="eliminando()" (click)="confirmarEliminar()">
+          {{ eliminando() ? 'Eliminando…' : 'Eliminar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
